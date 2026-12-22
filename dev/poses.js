@@ -1,0 +1,14 @@
+import { HEAD_REST } from '../src/birds/rig.js';
+const each = (fn) => (b) => b.forEach((x, i) => fn(x.rig.pose, i));
+const H = (p, x, y, z, yaw = 0, pitch = 0, roll = 0) => { p.head.pos.copy(HEAD_REST); p.head.pos.x += x; p.head.pos.y += y; p.head.pos.z += z; p.head.yaw = yaw; p.head.pitch = pitch; p.head.roll = roll; };
+export const alert = each((p) => { H(p, 0, 0.02, -0.004, 0.5); p.lift = 0.008; });
+export const rest = each((p) => { H(p, 0, -0.022, -0.012, 0.3, 0.08); p.puff = 0.5; });
+export const sleep = each((p) => { H(p, 0, -0.045, -0.026, 0.1, 0.2); p.puff = 0.95; p.blink = 0.85; p.lift = -0.016; });
+export const peck = each((p) => { p.pitch = 0.62; p.lift = -0.012; H(p, 0, -0.139, 0.052, 0.05, 1.15); p.jaw = 0.25; });
+export const preen = each((p) => { H(p, 0.035, -0.045, -0.03, 2.35, 0.75, 0.2); p.puff = 0.35; });
+export const coo = each((p) => { H(p, 0, -0.018, 0.004, 0.2, 0.28); p.neckPuff = 1; p.pitch = 0.1; });
+export const nest = each((p) => { p.lift = -0.042; H(p, 0, -0.03, -0.012, -0.4, 0.05); p.puff = 0.6; p.foot.forEach((f) => { f.pos.y = 0; }); });
+export const fly = each((p) => { p.pitch = 0.42; p.lift = 0.06; H(p, 0, -0.005, 0.045, 0, 0.1); p.tail.fan = 0.55; p.tail.pitch = -0.1; p.wing.forEach((w) => { w.open = 1; w.flap = 0.35; w.twist = 0.08; }); p.foot.forEach((f) => { f.pos.y = 0.075; f.pos.z = -0.045; f.pitch = 1.2; f.grip = 0.5; }); });
+export const flydown = each((p) => { fly([{ rig: { pose: p } }]); p.wing.forEach((w) => { w.flap = -0.5; w.flex = 0.1; }); });
+export const flyup = each((p) => { fly([{ rig: { pose: p } }]); p.wing.forEach((w) => { w.flap = 0.95; w.flex = 0.15; }); });
+export const none = () => {};

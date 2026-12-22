@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pigeon Home</title>
+  <meta name="description" content="Follow a flock of pigeons over the rooftops of Berlin, Venice and New York, from loft to loft.">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%238a6a48'/%3E%3Cpath d='M8 27V15a8 8 0 0 1 16 0v12z' fill='%2314110e'/%3E%3C/svg%3E">
+</head>
+<body data-menu="start">
+  <canvas id="view" tabindex="-1" aria-label="A pigeon crossing the rooftops of a city"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <main id="menu" hidden>
+    <div class="words">
+      <h1 id="title">Pigeon Home</h1>
+      <p id="line">The flock is about to leave. Follow them over the rooftops to the next loft, and stop for seeds when you tire.</p>
+      <ul class="keys" aria-label="Controls">
+        <li class="k"><kbd>←</kbd><kbd>→</kbd> steer</li>
+        <li class="k"><kbd>Space</kbd> flap</li>
+        <li class="k"><kbd>↓</kbd> dive, land</li>
+        <li class="k"><kbd>E</kbd> peck</li>
+        <li class="t">Drag on the left to steer</li>
+        <li class="t">Hold on the right to flap</li>
+      </ul>
+    </div>
+    <div class="choose">
+      <fieldset>
+        <legend>City</legend>
+        <label class="sign berlin"><input type="radio" name="city" value="berlin" aria-label="Berlin, morning rush hour"><span class="plate"><b>Berlin</b><i>7:40</i></span></label>
+        <label class="sign venice"><input type="radio" name="city" value="venice" aria-label="Venice, sunset"><span class="plate"><b>Venezia</b><i>20:26</i></span></label>
+        <label class="sign newyork"><input type="radio" name="city" value="newyork" aria-label="New York, night"><span class="plate"><b>New York</b><i>3 am</i></span></label>
+      </fieldset>
+      <button id="fly" type="button">Fly</button>
+    </div>
+  </main>
+
+  <div id="fed" role="meter" aria-label="Strength from seeds" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6" class="full"></div>
+
+  <div id="bar" hidden>
+    <button id="sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="on" d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.9 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>
+    <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+  </div>
+
+  <p id="note" role="status"></p>
+  <div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span class="line"></span></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
