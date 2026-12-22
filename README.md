@@ -35,6 +35,8 @@ Flapping costs breath, gliding gives it back. The air gets thin just above the o
 
 Flying also burns seeds, shown as six grains at the top left. Land next to a dish or a scattered handful and stay: the bird walks up and eats until you steer on. Below two grains it tires. It flies slower, climbs less and takes longer to catch its breath, but it can still cross everything, so running empty costs time and never ends the game.
 
+You rarely eat alone. When you come down to a dish, one or two friends join in and pick along until it is empty. They never touch your share.
+
 If you try for a while without getting past something, the flock calls and the camera looks their way: where they sit is always the way on.
 
 ## How it is put together
@@ -45,7 +47,7 @@ If you try for a while without getting past something, the flock calls and the c
 | `src/birds` | The pigeon: feathers, skeleton, colours, behaviour. `flight.js` holds the body in the air, `stroke.js` the wingbeat |
 | `src/world` | Building kit, scanned materials, facades, water, cloth, traffic and people, LED walls, seeds, particles |
 | `src/cities` | One file per city with all its blocks and backdrops. `looks.js` holds light, air and film stock |
-| `src/game` | Flight, collisions and ceiling, the flock, the endless street, camera |
+| `src/game` | Flight, collisions and ceiling, the flock, company at the dish (`table.js`), the endless street, camera |
 | `src/audio` | City sound beds, wings and voices, synthesised machinery and weather |
 | `dev` | Test pages, not part of the build |
 
@@ -55,7 +57,7 @@ Settings worth playing with, all in the city files or `looks.js`: `pace` (speed 
 
 ### Test pages
 
-- `dev/play.html?city=berlin&seed=5` plays without the menu. Add `&auto=1` for the autopilot, `&mod=roof,strasse,attic` to choose the blocks, `&soak=20&nodraw=1` to run it at high speed without drawing and read `soak.report()`, `soak.framing()` and `soak.food()` in the console. `&starve=1` keeps the bird empty, `&person=slow`, `tap` or `wild` plays badly on purpose.
+- `dev/play.html?city=berlin&seed=5` plays without the menu. Add `&auto=1` for the autopilot, `&mod=roof,strasse,attic` to choose the blocks, `&soak=20&nodraw=1` to run it at high speed without drawing and read `soak.report()`, `soak.framing()` and `soak.food()` in the console. `&starve=1` keeps the bird empty, `&hungry=1` sends it to every dish and `soak.meals()` tells who joined, `&person=slow`, `tap` or `wild` plays badly on purpose.
 - `dev/bird.html?fly=cruise` shows a single bird up close, also `slow`, `climb`, `glide`, `dive`, `land`, `leave`. Add `&c=0.25` to stop the wingbeat at a quarter.
 
 ## Accessibility

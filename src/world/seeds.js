@@ -58,8 +58,8 @@ export class Seeds {
   }
 
   /** A few grains jump out from under the beak. */
-  toss(f, x) {
-    for (let i = 0; i < 4 && this.hop.length < 40; i++) { const k = Math.random() < 0.75 ? 0 : 1, T = KINDS[k].tint; this.hop.push({ f, k, x: f.x + (x - f.x) * 0.25, y: f.y + 0.05, z: f.z + (Math.random() - 0.5) * 0.08, vx: (Math.random() - 0.5) * 1.5, vy: 0.9 + Math.random() * 0.9, vz: (Math.random() - 0.5) * 1.1, q: Math.floor(Math.random() * 256), c: T[Math.floor(Math.random() * T.length)], s: Math.random() }); }
+  toss(f, x, z = f.z, n = 4) {
+    for (let i = 0; i < n && this.hop.length < 110; i++) { const k = Math.random() < 0.75 ? 0 : 1, T = KINDS[k].tint; this.hop.push({ f, k, x: f.x + (x - f.x) * 0.25, y: f.y + 0.05, z: f.z + (z - f.z) * 0.25 + (Math.random() - 0.5) * 0.08, vx: (Math.random() - 0.5) * 1.5, vy: 0.9 + Math.random() * 0.9, vz: (Math.random() - 0.5) * 1.1, q: Math.floor(Math.random() * 256), c: T[Math.floor(Math.random() * T.length)], s: Math.random() }); }
   }
 
   put(K, x, y, z, l, q, c, s) { if (K.n >= K.max) return; const [P, Q, T] = K.at, i = K.n++, t = this.turn[q]; P.setXYZW(i, x, y, z, l); Q.setXYZW(i, t[0], t[1], t[2], t[3]); T.setXYZW(i, c[0], c[1], c[2], s); }

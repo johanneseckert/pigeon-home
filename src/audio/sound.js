@@ -78,6 +78,7 @@ export class Sound {
       case 'seed': { // grains rattle on the plate: enamel and tin ring, terracotta knocks
         for (let i = 0; i < 3; i++) this.puff(h, 0.075, { f0: R(2600, 4200), q: 4, a: 0.001, l: 0.018, wait: 0.015 + i * R(0.03, 0.06) }); if (d.loose) break;
         if (d.city === 'venice') this.tone(h, 0.05, R(760, 840), 0.05, { type: 'triangle', to: 610 }); else this.tone(h, d.city === 'berlin' ? 0.03 : 0.022, (d.city === 'berlin' ? 2350 : 3300) * R(0.97, 1.03), 0.16, { type: 'sine', to: d.city === 'berlin' ? 2320 : 3240 }); break; }
+      case 'share': for (let i = 0; i < 2; i++) this.puff(d, 0.045, { f0: R(2600, 4200), q: 4, a: 0.001, l: 0.018, wait: 0.015 + i * R(0.03, 0.06) }); break;
       case 'stuck': for (let i = 0; i < 3; i++) this.shot(i % 2 ? 'coo2' : 'coo', d, 0.5, { wait: i * R(0.7, 1), far: 12 }); break;
       case 'home': for (let i = 0; i < 4; i++) this.shot(i % 2 ? 'coo2' : 'coo', { x: h.x + R(-4, 2), y: h.y + R(0, 2), z: R(-1, 1) }, 0.42, { wait: 0.5 + i * R(0.6, 1), far: 7 }); break;
     }

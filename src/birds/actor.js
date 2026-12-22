@@ -14,7 +14,7 @@ export class Actor {
   constructor(bird, scale = 1) {
     this.b = bird; this.s = scale; this.rig = bird.rig; this.rig.pose.scale = scale;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3();
-    this.face = 1; this.yaw = PI / 2; this.air = 1; this.flapping = 1; this.dive = 0; this.flare = 0; this.slope = 0; this.perch = 0; this.effort = 1; this.weary = 0;
+    this.face = 1; this.yaw = PI / 2; this.air = 1; this.flapping = 1; this.dive = 0; this.flare = 0; this.slope = 0; this.perch = 0; this.effort = 1; this.weary = 0; this.stride = null;
     this.phase = Math.random() * 6; this.walk = 0; this.t = Math.random() * 50; this.t0 = this.t;
     this.headHold = 0; this.act = 'idle'; this.actT = 0; this.nextAct = 1 + Math.random() * 3; this.look = { yaw: 0.2, pitch: 0, roll: 0, x: 0, y: 0 }; this.lookT = 0; this.blinkT = 2; this.calm = 1; this.sleepy = 0; this.events = []; this.lookAt = null; this.bump = 0;
     this.h = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 }; this.pitch = 0.4; this.roll = 0; this.fold = 0; this.lift = 0; this.puff = 0.1; this.neck = 0; this.gz = 0;
@@ -50,7 +50,7 @@ export class Actor {
     });
     const path = clamp(Math.atan2(this.vel.y, Math.max(1.2, Math.abs(this.vel.x))) / RAD, -50, 50), beat = bodybeat(cyc, leaving);
     const nose = lerp(lerp(lerp(bodyAngle(pace, path) + 5 * wy, TAKEOFF + path * 0.4, leaving), path * 0.8, this.dive), LANDING, this.flare), bodyFly = (BODY_REST - nose) * RAD + this.bump * 0.3 * Math.sin(this.t * 30);
-    const walkPitch = 0.05 + clamp(Math.abs(this.vel.x) / S, 0, 1.4) * 0.09, act = env * (a === 'peck' ? 0.62 : a === 'preen' ? 0.03 : a === 'coo' ? 0.08 : a === 'bow' ? 0.34 + 0.1 * Math.sin(this.t * 9) : a === 'stretch' ? 0.2 : 0);
+    const vx = (this.stride ?? this.vel.x * this.face) / S, walkPitch = 0.05 + clamp(Math.abs(vx), 0, 1.4) * 0.09, act = env * (a === 'peck' ? 0.62 : a === 'preen' ? 0.03 : a === 'coo' ? 0.08 : a === 'bow' ? 0.34 + 0.1 * Math.sin(this.t * 9) : a === 'stretch' ? 0.2 : 0);
     this.pitch = damp(this.pitch, lerp(walkPitch + act, bodyFly, ss(0.1, 0.9, this.air)), this.air > 0.5 ? 9 : 14, dt); p.pitch = this.pitch - this.air * f * beat.nose * lerp(5, 1.6, pace) * RAD; p.sleek = ss(0.1, 0.85, this.air) * (1 - 0.45 * this.flare); // braking fills the bird out again
     this.roll = damp(this.roll, clamp((this.bank ?? 0), -0.7, 0.7) + Math.sin(this.t * 1.3) * 0.06 * this.air, 5, dt); p.roll = this.roll * this.air;
     p.tail.fan = damp(p.tail.fan, clamp(this.air * lerp(lerp(tailFan(pace) + Math.min(0.25, Math.abs(this.bank ?? 0) * 0.12), 1, Math.max(this.flare, leaving * 0.5)), 0, this.dive) + (a === 'bow' ? env * 0.5 : 0), 0, 1), 10, dt); p.tail.pitch = damp(p.tail.pitch, this.air * lerp(lerp(tailPitch(pace), -0.505, this.flare), CRUISE.tail, this.dive) + ground * (a === 'peck' ? 0.05 : -0.03), 9, dt); p.tail.yaw = Math.sin(this.t * 2.2) * 0.04 * this.air;
@@ -58,7 +58,7 @@ export class Actor {
 
     // --- legs: drawn up into the belly feathers in flight, thrown forward to land
     const cP = Math.cos(this.pitch), sP = Math.sin(this.pitch), inBody = (y, z) => [BODY_PIVOT.y + (y - BODY_PIVOT.y) * cP - (z - BODY_PIVOT.z) * sP + this.lift, BODY_PIVOT.z + (z - BODY_PIVOT.z) * cP + (y - BODY_PIVOT.y) * sP], tuck = inBody(0.048, -0.053), back = PI - BODY_REST * RAD + this.pitch + 0.2;
-    const vx = this.vel.x * this.face / S, moving = ground > 0.5 && Math.abs(vx) > 0.04, st = 0.085; if (moving) { this.walk += (vx * dt) / (st * 2); const w = Math.floor(this.walk * 2); if (w !== this.lastW) this.events.push('step'); this.lastW = w; }
+    const moving = ground > 0.5 && Math.abs(vx) > 0.04, st = 0.085; if (moving) { this.walk += (vx * dt) / (st * 2); const w = Math.floor(this.walk * 2); if (w !== this.lastW) this.events.push('step'); this.lastW = w; }
     p.foot.forEach((ft, i) => {
       const F = this.feet[i], q = (((this.walk + (i ? 0.5 : 0)) % 1) + 1) % 1, stance = q < 0.62, u = stance ? q / 0.62 : (q - 0.62) / 0.38, tgt = moving ? (stance ? lerp(st * 0.62, -st * 0.62, u) : lerp(-st * 0.62, st * 0.62, ss(0, 1, u))) : (i ? 0.006 : -0.006);
       F.x = damp(F.x, tgt, moving ? 60 : 10, dt); F.up = damp(F.up, moving && !stance ? Math.sin(u * PI) * 0.026 : 0, 50, dt); const reach = this.flare * ss(0.5, 1, this.air + 0.3), air = ss(0, 0.8, this.air);

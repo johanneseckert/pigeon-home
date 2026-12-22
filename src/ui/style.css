@@ -77,5 +77,5 @@ body[data-menu] #pause { display: none; }
 #load .line { display: block; height: 100%; background: #ffdf9c; transform-origin: 0 50%; scale: 0 1; transition: scale .25s linear; }
 
 @media (max-width: 700px) { #menu { gap: 22px; isolation: isolate; } #menu::before { content: ''; position: absolute; z-index: -1; inset: -110px 0 0; background: linear-gradient(to top, rgb(5 6 8 / .82), rgb(5 6 8 / .68) 62%, transparent); } body[data-menu="pause"] #menu::before { display: none; } .words, .choose { flex-basis: 100%; } fieldset { gap: 10px; } .plate { height: 46px; } .berlin .plate, .venice .plate, .newyork .plate { font-size: 20px; } .berlin b { padding: 0 11px; } .berlin i, .venice i { font-size: 13px; } .berlin i { padding: 0 7px; } .venice .plate { padding: 0 11px; gap: 8px; } #fly { flex: 1 0 100%; } }
-@media (max-height: 460px) { h1 { font-size: 2.1rem; } #line { margin-top: 8px; font-size: 1rem; } .keys { margin-top: 10px; } #menu { gap: 16px 32px; } }
+@media (max-height: 460px) { .shade { background: linear-gradient(to top, rgb(5 6 8 / .84), rgb(5 6 8 / .62) 56%, rgb(5 6 8 / .3) 74%, transparent 96%); } h1 { font-size: 2.1rem; } #line { margin-top: 8px; font-size: 1rem; } .keys { margin-top: 10px; } #menu { gap: 16px 32px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; } }

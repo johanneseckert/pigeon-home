@@ -13,6 +13,7 @@ import { Seeds } from '../world/seeds.js';
 import { Level } from './level.js';
 import { Flight } from './flight.js';
 import { Chase, Flock } from './others.js';
+import { Company } from './table.js';
 import { Stream } from './stream.js';
 import { FLAG } from '../world/material.js';
 import { screenMaterial } from '../world/screens.js';
@@ -53,9 +54,9 @@ export class Game {
     if (C.water) this.lib.water.uniforms.uDeep.value.setRGB(...C.water);
     this.floor = []; if (C.ground) { const k = new Kit(this.lib, { chunk: 1e6 }), g = C.ground, y = g.y; k.group = 'far'; k.quad(new Vector3(-900, y, 90), new Vector3(900, y, 90), new Vector3(900, y, -900), new Vector3(-900, y, -900), { m: g.m, tint: g.tint, flag: FLAG.flat }); this.floor = k.build(W); } if (C.sea) this.floor.push(W.mesh(new THREE.PlaneGeometry(2400, 1500, 1, 1).rotateX(-Math.PI / 2).translate(0, C.sea, -650), this.lib.water)); for (const m of this.floor) { m.matrixWorld = this.floorM ??= new THREE.Matrix4(); m.frustumCulled = false; }
     this.stream = new Stream(W, L, C, this.seed ?? Math.floor(Math.random() * 1e9), this.only); for (let i = 0; i < 4000 && (i < 2 || this.stream.jobs.length); i++) { this.stream.update(0, 30); if (i % 6 === 5) await new Promise((r) => setTimeout(r)); }
-    const P = (m, i) => new Pigeon(this.kit, this.scene, this.near, m, i), H = L.homes.reduce((a, b) => (b.start.x < a.start.x ? b : a)); this.leg = 0; this.hero = new Flight(new Actor(P('bluebar', 3), HERO), L, L.say); this.hero.place(H.start.x, H.start.y); this.chase = new Chase(C.flock.map((m, i) => P(m, 11 + i)), L, L.say); this.chase.seat(L.route.find((w) => w.home)); this.flock = new Flock(C.residents.map((m, i) => P(m, 30 + i)), L, L.say);
+    const P = (m, i) => new Pigeon(this.kit, this.scene, this.near, m, i), H = L.homes.reduce((a, b) => (b.start.x < a.start.x ? b : a)); this.leg = 0; this.hero = new Flight(new Actor(P('bluebar', 3), HERO), L, L.say); this.hero.place(H.start.x, H.start.y); this.chase = new Chase(C.flock.map((m, i) => P(m, 11 + i)), L, L.say); this.chase.seat(L.route.find((w) => w.home)); this.flock = new Flock(C.residents.map((m, i) => P(m, 30 + i)), L, L.say); this.company = new Company(L, this.chase, this.flock);
     this.actors = [this.hero.a, ...this.chase.b.map((o) => o.a), ...this.flock.b.map((o) => o.a)]; this.actors.forEach((a, i) => { a.b.id = i; a.b.key = i === 0 ? 1.22 : i <= this.chase.b.length ? 1 : 0.9; });
-    this.eaten = 0; this.plate = null; this.best = -1e9; this.halt = 0; this.time = 0; this.rest = 0; this.state = 'loft'; this.origin = H.start.x; this.blend = 0; this.lead = 0; Object.assign(this.shot, { d: 6.9, yaw: 16, pitch: -1.5, ox: 0.7, oy: 1.12 }); this.snap(); this.warm(); release(); this.ready = true;
+    this.eaten = 0; this.plate = null; this.gulp = 0; this.best = -1e9; this.halt = 0; this.time = 0; this.rest = 0; this.state = 'loft'; this.origin = H.start.x; this.blend = 0; this.lead = 0; Object.assign(this.shot, { d: 6.9, yaw: 16, pitch: -1.5, ox: 0.7, oy: 1.12 }); this.snap(); this.warm(); release(); this.ready = true;
   }
 
   warm() { this.r.compile(this.scene, this.cam); this.step(1 / 60, true); this.pipe.resetFrames = 4; }
@@ -71,7 +72,7 @@ export class Game {
     for (const t of L.things) t.update?.(dt, this.time, h, L); const m = this.stream.module(h.x), cap = L.ceiling(h.x + (h.air ? h.vx * 0.12 : 0)); L.floorY = m ? (m.floor ?? Math.min(m.y, m.prev) - 9.5) : -1e9; L.cap = cap > (L.cap ?? cap) ? damp(L.cap, cap, 9, dt) : Math.max(cap, (L.cap ?? cap) - dt * 4.4);
     if (this.kick > 0) { this.kick -= dt; if (this.kick <= 0 && !h.air) { h.leave(3.7); h.vx += 2.8; h.a.face = 1; this.on('takeoff'); } }
     h.update(dt, play && this.state !== 'loft' ? I : nil); for (const e of h.a.events.splice(0)) { this.on(e, { who: 'hero', x: h.x, y: h.y, weary: h.weary, easy: h.easy }); if (e === 'peck') this.bite(); }
-    this.chase.update(dt, h, this.view); for (const o of this.chase.b) for (const e of o.a.events.splice(0)) if (e !== 'step') this.on(e, { who: 'chase', x: o.a.pos.x, y: o.a.pos.y, z: o.a.pos.z }); this.flock.update(dt, h, this.view); for (const o of this.flock.b) for (const e of o.a.events.splice(0)) if (e !== 'step') this.on(e, { who: 'flock', x: o.a.pos.x, y: o.a.pos.y, z: o.a.pos.z });
+    this.company.update(dt, h); for (const [who, F] of [['chase', this.chase], ['flock', this.flock]]) { F.update(dt, h, this.view); for (const o of F.b) for (const e of o.a.events.splice(0)) if (e !== 'step') { this.on(e, { who, x: o.a.pos.x, y: o.a.pos.y, z: o.a.pos.z }); if (e === 'peck' && o.guest?.there) this.nibble(o); } }
     if (h.y < (L.floorY ?? -1e9) && !this.falling) { this.falling = true; this.fadeTo = 0; this.on('gust'); } if (this.falling && this.fade < 0.03) { this.falling = false; h.place(h.safe.x, h.safe.y + 0.02, h.a.face); this.snap(); this.fadeTo = 1; }
     this.meal(dt, play ? I : nil); this.nudge(dt, play ? I : nil);
     if (play && this.state === 'loft') { this.rest += dt; if (this.rest > 1.5 || (this.rest > 0.5 && (I.up || I.x))) this.startle(); }
@@ -85,11 +86,12 @@ export class Game {
 
   /** Land near seeds and the bird walks up and eats for as long as you let it. Steering on ends the meal; walking past still gets you one peck. */
   meal(dt, I) {
-    const h = this.hero, a = h.a; h.seat = null; if (h.air || h.fed > 0.985 || this.state === 'loft') { this.plate = null; return; }
-    let c = null, b = I.x ? 0.4 : 1.15; for (const q of this.L.feeds) { const d = Math.abs(q.x - h.x); if (q.left > 0 && d < b && Math.abs(q.y - h.y) < 0.34) { b = d; c = q; } } if (c !== this.plate) { this.plate = c; this.wait = 0; this.sip = false; } if (!c || a.act === 'peck' || a.act === 'coo') return; this.wait += dt;
+    const h = this.hero, a = h.a; h.seat = null; if (h.air && h.fed < 0.985 && h.vy < 0 && Math.abs(h.vx) < 4.2) { const q = this.L.feeds.find((f) => f.left > 0 && Math.abs(h.x + h.vx * 0.4 - f.x) < 0.9 && h.y > f.y && h.y - f.y < 2); if (q) this.company.call(q, h); }
+    if (h.air || h.fed > 0.985 || this.state === 'loft') { this.plate = null; return; }
+    let c = null, b = I.x ? 0.4 : 1.15; for (const q of this.L.feeds) { const d = Math.abs(q.x - h.x); if (q.left > 0 && d < b && Math.abs(q.y - h.y) < 0.34) { b = d; c = q; } } if (c !== this.plate) { this.plate = c; this.wait = 0; this.sip = false; this.gulp = 0; } if (!c || a.act === 'peck' || a.act === 'coo') return; this.wait += dt;
     if (I.x) { if (!this.sip) { this.sip = true; a.play('peck', 0.44); } return; }
-    const side = Math.sign(h.x - c.x) || -a.face, seat = c.home ? h.x : c.x + side * (c.loose ? 0.2 : 0.29); if (Math.abs(seat - h.x) > 0.05 && this.wait < 1.6) { h.seat = seat; return; }
-    if (!c.home) a.face = -side; if (Math.abs(h.vx) < 0.15) { a.play('peck', 0.46); this.wait = 1.6; }
+    this.company.call(c, h); const side = Math.sign(h.x - c.x) || -a.face, seat = c.home ? h.x : c.x + side * (c.loose ? 0.2 : 0.29); if (Math.abs(seat - h.x) > 0.05 && this.wait < 1.6) { h.seat = seat; return; }
+    if (!c.home) a.face = -side; if ((this.gulp -= dt) > 0) return; if (Math.abs(h.vx) < 0.15) { a.play('peck', 0.46); this.wait = 1.6; }
   }
 
   /** Trying hard and getting nowhere for a while: the others call from where they sit, which is always the way on. */
@@ -101,16 +103,19 @@ export class Game {
   /** The beak hits the plate. */
   bite() {
     const h = this.hero, f = this.L.feeds.find((q) => q.left > 0 && Math.abs(q.x - h.x) < 0.55 && Math.abs(q.y - h.y) < 0.34); if (!f || h.air) return;
-    f.left--; this.eaten++; h.fed = Math.min(1, h.fed + 0.08); this.seeds.toss(f, h.x); this.on('seed', { x: h.x, y: h.y, left: f.left, fed: h.fed, city: this.city, loose: !!f.loose });
+    this.company.call(f, h); f.left--; this.eaten++; if (this.eaten % 2 === 0) this.gulp = 0.45; h.fed = Math.min(1, h.fed + 0.08); this.seeds.toss(f, h.x); this.on('seed', { x: h.x, y: h.y, left: f.left, fed: h.fed, city: this.city, loose: !!f.loose });
   }
+
+  /** A friend's beak at the player's dish: a grain or two jump, but what is left for the player stays as it is. */
+  nibble(o) { const { f } = o.guest, p = o.a.pos; if (f.left <= 0) o.guest.crumbs--; this.seeds.toss(f, p.x, p.z, 2); this.on('share', { x: p.x, y: p.y, z: p.z }); }
 
   camera(dt) {
     const h = this.hero, L = this.L, I = this.input, menu = this.mode === 'menu', close = menu ? 0 : this.state === 'loft' ? 0.12 : this.state === 'home' ? 0.15 : 1, t = this.time; this.blend = damp(this.blend, close, menu ? 1.2 : 1.05, dt); const s = L.shot(h.x), S = this.shot, C = { d: 7.4, yaw: 13, pitch: -1.5, ox: 0.7, oy: 1.12 }, b = this.blend;
     for (const k of ['d', 'yaw', 'pitch', 'ox', 'oy']) S[k] = damp(S[k], C[k] + (s[k] - C[k]) * ss(0, 1, b), 5, dt); const run = this.state === 'chase' && !menu ? 1 : 0, gap = run ? Math.max(0, Math.min(10, this.chase.near)) : 0, A = this.cam.aspect, back = Math.min(2, Math.max(1, (1.6 / A) ** 0.62)), wide = HALF * S.d * 0.8 * back * A; this.lead = damp(this.lead, soft((h.air ? h.vx * 0.12 : 0) + (run ? Math.max(0.5, Math.min(3.4, gap * 0.5)) : h.a.face * S.ox * (0.4 + 0.6 * b)), wide * 0.34, wide * 0.56), 1.7, dt); const sp = h.air ? Math.hypot(h.vx, h.vy) : 0; this.pull = damp(this.pull ?? 0, b * (sp * 0.02 + run * 0.02), 1.2, dt);
     // a look towards the flock when the player is stuck
-    this.glance = Math.max(0, (this.glance ?? 0) - dt); const gk = (this.gaze = damp(this.gaze ?? 0, this.glance > 0 ? 1 : 0, 2.4, dt)), F = this.chase.b, mean = (i) => F.reduce((q, o) => q + o.a.pos.getComponent(i), 0) / F.length, gx = gk > 0.01 ? soft((mean(0) - h.x) * 0.62, wide * 0.4, wide * 0.66) - this.lead : 0, gy = gk > 0.01 ? Math.max(-2, Math.min(2, (mean(1) - h.y) * 0.55)) : 0;
+    this.glance = Math.max(0, (this.glance ?? 0) - dt); const gk = (this.gaze = damp(this.gaze ?? 0, this.glance > 0 ? 1 : 0, 2.4, dt)), F = this.chase.b, off = (i, at) => (gk > 0.01 ? Math.max(-9, Math.min(9, F.reduce((q, o) => q + o.a.pos.getComponent(i), 0) / F.length - at)) : 0), fx = off(0, h.x), fy = off(1, h.y), gx = fx / 2 - this.lead, gy = fy / 2 + 0.2 - S.oy - (this.peek ?? 0);
     const T = this.T; T.x = damp(T.x, h.x + this.lead + gx * gk, 5.5, dt); const burst = run && this.chase.fresh > 0.4 ? 1 : 0; this.zoom = damp(this.zoom ?? 1, burst ? 1.3 : run ? Math.max(1, Math.min(1.24, (gap - this.lead + 0.9) / wide)) : 1, burst ? 2.6 : 1.3, dt); this.peek = damp(this.peek ?? 0, run ? Math.max(-0.7, Math.min(burst ? 1.7 : 1.3, this.chase.rise * (burst ? 0.42 : 0.2))) : 0, burst ? 2.6 : 1.2, dt); T.y = damp(T.y, h.y + S.oy + this.peek + gy * gk + (h.air ? h.vy * 0.09 : 0), h.air ? 3.4 : 2.6, dt); T.z = damp(T.z, s.z ?? 0, 3, dt); this.px = damp(this.px, I.mx, 3, dt); this.py = damp(this.py, I.my, 3, dt);
-    const n = (a, f) => (this.calm ? 0 : Math.sin(t * f + a) * 0.5 + Math.sin(t * f * 2.3 + a * 3) * 0.3), yaw = (S.yaw - this.px * 5.5 + n(1, 0.23) * 0.5) * RAD, pitch = (S.pitch + this.py * 3 + n(4, 0.31) * 0.3 - (this.high ?? 0) * 2.6) * RAD, high = (this.high = damp(this.high ?? 0, h.air && !menu ? ss(0, 1, (h.y - L.base(h.x)) / Math.max(2, L.cap - L.base(h.x))) + Math.min(0.5, Math.max(0, h.y - L.base(h.x) - 3) * 0.06) : 0, 1.1, dt)), d = S.d * 0.8 * Math.min(1.48, this.zoom * (1 + 0.24 * high)) * (1 + 0.2 * gk) * (1 + this.pull) * back, c = this.cam;
+    const n = (a, f) => (this.calm ? 0 : Math.sin(t * f + a) * 0.5 + Math.sin(t * f * 2.3 + a * 3) * 0.3), yaw = (S.yaw - this.px * 5.5 + n(1, 0.23) * 0.5) * RAD, pitch = (S.pitch + this.py * 3 + n(4, 0.31) * 0.3 - (this.high ?? 0) * 2.6) * RAD, high = (this.high = damp(this.high ?? 0, h.air && !menu ? ss(0, 1, (h.y - L.base(h.x)) / Math.max(2, L.cap - L.base(h.x))) + Math.min(0.5, Math.max(0, h.y - L.base(h.x) - 3) * 0.06) : 0, 1.1, dt)), near = S.d * 0.8 * Math.min(1.48, this.zoom * (1 + 0.24 * high)) * (1 + this.pull) * back, both = Math.max((Math.abs(fy) + 1.1) / 1.8, (Math.abs(fx) + 1.8) / (1.8 * A)) / HALF, d = near * (1 + gk * (Math.max(1.2, Math.min(2.1, both / near)) - 1)), c = this.cam;
     c.position.set(T.x + Math.sin(yaw) * Math.cos(pitch) * d, T.y - Math.sin(pitch) * d + n(7, 0.4) * 0.012, T.z + Math.cos(yaw) * Math.cos(pitch) * d); c.up.set(this.calm ? 0 : Math.sin(n(9, 0.2) * 0.004 - h.vx * 0.0006), 1, 0); c.lookAt(T); this.view.half = HALF * d * A; this.view.x = T.x + this.keep(h); const f = c.position.distanceTo(h.a.pos); this.pipe.dof.focus = damp(this.pipe.dof.focus, f, 6, dt); this.pipe.dof.aperture = 5 + 26 / Math.max(2, d);
   }
 
